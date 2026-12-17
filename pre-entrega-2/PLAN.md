@@ -120,7 +120,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - `tests/__init__.py` vacío y `pytest.ini` con `pythonpath = .`.
   - Verificar: `python -m pytest -v` → `3 passed`.
 
-- [ ] **Paso 8 · El README**
+- [x] **Paso 8 · El README**
   - Spec: `specs/spec-08.md`
   - Reemplazar el contenido: cómo instalarlo, cómo correrlo y un ejemplo de salida JSON.
   - Verificar: seguir el README en una carpeta nueva y que funcione.
