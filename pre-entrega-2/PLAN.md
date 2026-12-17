@@ -103,7 +103,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - `extractor_falso(mensajes)`: devuelve siempre el mismo `AnalisisTecnico` (sin key, sin gastar).
   - Verificar: `python -c "from chain import crear_extractor; print(crear_extractor().invoke('hola'))"` → muestra un `AnalisisTecnico`.
 
-- [ ] **Paso 5 · La cadena y los reintentos (`chain.py`)**
+- [x] **Paso 5 · La cadena y los reintentos (`chain.py`)**
   - Spec: `specs/spec-05.md`
   - `crear_cadena(extractor=None)`: `prompt | extractor.with_retry(...)` (hasta 3 intentos si el formulario viene mal). Si no le pasan extractor, usa `crear_extractor()`.
   - `process_text(texto, cadena=None)`: async, usa `ainvoke`, escribe un log de éxito o de error y devuelve `None` si todo falla (no rompe el programa).

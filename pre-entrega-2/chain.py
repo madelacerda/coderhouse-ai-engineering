@@ -1,16 +1,25 @@
 """La cadena que analiza un texto técnico.
 
 Flujo: texto → prompt → modelo → AnalisisTecnico
-Este archivo arma cada pieza de la cadena: el prompt y el modelo.
+Este archivo arma cada pieza de la cadena (el prompt y el modelo), las une con
+reintentos en crear_cadena() y tiene la función principal: process_text().
 """
 
+import logging  # para escribir mensajes de éxito y de error en la consola
+
 from langchain_anthropic import ChatAnthropic  # el modelo de Anthropic (Claude)
+from langchain_core.exceptions import OutputParserException  # error de LangChain si el formulario vino mal
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda  # convierte una función común en una pieza de la cadena
 from langchain_openai import ChatOpenAI  # el modelo de OpenAI (GPT)
+from pydantic import ValidationError  # error de Pydantic si un campo no cumple las reglas
 
 from config import settings  # lee el .env: proveedor, keys y modelos
 from schemas import AnalisisTecnico
+
+# LOGS: muestra en la consola los mensajes desde INFO para arriba (INFO, WARNING, ERROR)
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+logger = logging.getLogger(__name__)  # el "anotador" de este archivo (como console.log, pero con niveles)
 
 # Las instrucciones para el modelo: qué extraer y cómo decidir la criticidad.
 # Ojo: acá no puede haber llaves, porque LangChain las tomaría como huecos.
@@ -77,3 +86,42 @@ def crear_extractor():
     raise ValueError(
         f"LLM_PROVIDER='{proveedor}' no es válido. Usá openai, anthropic o mock."
     )
+
+
+# 4) CADENA Y REINTENTOS: une el prompt con el extractor.
+#    Un reintento es volver a pedirle la respuesta al modelo si la primera vino mal.
+def crear_cadena(extractor=None):
+    """Recibe un extractor opcional (los tests pasan uno falso) y devuelve la cadena prompt | extractor."""
+    if extractor is None:
+        extractor = crear_extractor()
+
+    # Solo reintentamos si el formulario vino mal: otros errores (ej.: key inválida)
+    # no se arreglan volviendo a probar.
+    extractor_con_reintentos = extractor.with_retry(
+        retry_if_exception_type=(ValidationError, OutputParserException),
+        stop_after_attempt=3,  # hasta 3 intentos en total
+        wait_exponential_jitter=False,  # no esperamos entre intentos: el modelo no está saturado
+    )
+
+    # El | es una cinta transportadora: lo que sale del prompt entra en el extractor
+    return prompt | extractor_con_reintentos
+
+
+# 5) FUNCIÓN PRINCIPAL: analiza un texto y nunca rompe el programa.
+#    async/await funcionan igual que en JS: esperamos al modelo sin bloquear el programa.
+async def process_text(texto, cadena=None):
+    """Recibe un texto y devuelve un AnalisisTecnico, o None si algo falla."""
+    # try/except: si algo falla (formulario mal 3 veces, key inválida, sin internet),
+    # lo anotamos en el log y devolvemos None en vez de cortar el programa
+    try:
+        if cadena is None:
+            cadena = crear_cadena()
+        resultado = await cadena.ainvoke({"texto": texto})
+        logger.info(
+            f"✅ Análisis listo: {len(resultado.tecnologias)} tecnologías, "
+            f"criticidad {resultado.nivel_de_criticidad}."
+        )
+        return resultado
+    except Exception as error:
+        logger.error(f"❌ No se pudo analizar el texto: {type(error).__name__}: {error}")
+        return None
