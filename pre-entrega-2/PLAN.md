@@ -92,7 +92,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - Reemplazar el contenido por `AnalisisTecnico` con `tecnologias` (lista no vacía), `nivel_de_criticidad` (baja, media o alta) y `resumen_tecnico`.
   - Verificar: crear uno con criticidad `"urgente"` tiene que dar `ValidationError`.
 
-- [ ] **Paso 3 · El prompt (`chain.py`, archivo nuevo)**
+- [x] **Paso 3 · El prompt (`chain.py`, archivo nuevo)**
   - Spec: `specs/spec-03.md`
   - Un `ChatPromptTemplate` con un mensaje *system* (las instrucciones) y uno *human* con el hueco `{texto}`.
   - Verificar: `python -c "from chain import prompt; print(prompt.invoke({'texto': 'Redis no responde'}).to_string())"` → muestra los 2 mensajes.
