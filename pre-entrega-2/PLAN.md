@@ -79,7 +79,7 @@ Así todos los alumnos tienen el mismo código, y los tests encuentran lo que bu
 Para cada paso: `@spec-paso N` → aprobar la spec → `@spec-implement N` → commit.
 El agente marca `[x]` cuando el paso pasó todos sus criterios.
 
-- [ ] **Paso 1 · Preparar la carpeta (a partir de la pre-entrega 1)**
+- [x] **Paso 1 · Preparar la carpeta (a partir de la pre-entrega 1)**
   - Spec: `specs/spec-01.md`
   - Borrar `base.py`, los 3 `cliente_*.py`, `fabrica.py` y las versiones intermedias (`versiones/` o `fabrica_v1_*.py`, si existen).
   - Si el `.venv` vino copiado de otra carpeta, borrarlo y crear uno nuevo (`python -m venv .venv`): un entorno virtual no funciona si se lo cambia de carpeta. Si ya existe uno creado en esta carpeta (está activo), **dejarlo**.
