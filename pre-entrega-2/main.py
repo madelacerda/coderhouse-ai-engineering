@@ -1,56 +1,37 @@
-"""Script de validación: pregunta "¿Qué es la entropía?" en modo normal y en streaming.
+"""Ejemplo que se puede correr: analiza un log de error e imprime el resultado como JSON.
 
 Correr:  python main.py
-Cambiá LLM_PROVIDER en el .env (openai | anthropic | mock) y volvé a correr:
-este archivo no cambia.
+Con LLM_PROVIDER=mock en el .env es gratis. Con openai o anthropic llama a la API de verdad (gasta tokens).
 """
 
 import asyncio
 import sys
 
-from dotenv import load_dotenv
+from chain import process_text
 
-# En Windows la consola puede no ser UTF-8 y romperse al imprimir tildes o emojis
+# En Windows la consola puede no ser UTF-8 y romperse al imprimir tildes o emojis.
+# stdout es donde escribe print; stderr, donde escriben los logs.
 sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 
-load_dotenv()  # carga el .env antes de importar la configuración
-
-from manager import AsyncLLMManager  # noqa: E402
-from schemas import ChatMessage, ModelConfig  # noqa: E402
+# El texto de ejemplo: un log de error como los que llegan en un día malo
+LOG_DE_EJEMPLO = """ERROR 503 en /api/pedidos: la API en FastAPI no responde en horario pico.
+Redis devuelve timeouts y PostgreSQL llegó al máximo de conexiones."""
 
 
 async def main():
-    try:
-        manager = AsyncLLMManager()
-    except ValueError as error:  # por ejemplo: falta la API key o el proveedor no existe
-        print(f"❌ {error}")
+    """No recibe nada: analiza el log de ejemplo e imprime el resultado como JSON."""
+    resultado = await process_text(LOG_DE_EJEMPLO)
+
+    # process_text devuelve None si algo falló: el motivo ya quedó en el log de arriba
+    if resultado is None:
+        print("No se pudo analizar el texto. Mirá el error en el log de arriba.")
         return
 
-    print(f"Proveedor: {manager.provider}\n")
-
-    mensajes = [
-        ChatMessage(
-            role="system",
-            content="Sos un profesor de física. Respondé en dos oraciones.",
-        ),
-        ChatMessage(role="user", content="¿Qué es la entropía?"),
-    ]
-    config = ModelConfig(temperature=0.5, max_tokens=200)
-
-    # 1) Modo normal: esperamos la respuesta completa
-    print("--- Modo normal ---")
-    respuesta = await manager.generate(mensajes, config)
-    if respuesta.ok:
-        print(f"[{respuesta.provider}] {respuesta.content}")
-    else:
-        print(f"❌ {respuesta.error}")
-
-    # 2) Modo streaming: mostramos cada pedacito apenas llega
-    print("\n--- Modo streaming ---")
-    async for pedazo in manager.stream(mensajes, config):
-        print(pedazo, end="", flush=True)  # end="": no salta de línea; flush: muestra ya
-    print()
+    # model_dump_json convierte el formulario en JSON (como JSON.stringify en JS)
+    print(resultado.model_dump_json(indent=2))  # indent=2: con sangría, fácil de leer
 
 
+# Solo corre si ejecutás "python main.py" (no si otro archivo lo importa)
 if __name__ == "__main__":
     asyncio.run(main())  # arranca el event loop y ejecuta main()

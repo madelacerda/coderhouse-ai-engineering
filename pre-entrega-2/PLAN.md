@@ -109,7 +109,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - `process_text(texto, cadena=None)`: async, usa `ainvoke`, escribe un log de éxito o de error y devuelve `None` si todo falla (no rompe el programa).
   - Verificar: `python -c "import asyncio; from chain import process_text; print(asyncio.run(process_text('Redis no responde')))"` → muestra un `AnalisisTecnico`.
 
-- [ ] **Paso 6 · El ejemplo (`main.py`)**
+- [x] **Paso 6 · El ejemplo (`main.py`)**
   - Spec: `specs/spec-06.md`
   - Reemplazar el contenido: analiza un log de error de ejemplo e imprime el resultado como JSON.
   - Verificar: `python main.py` → muestra el JSON con los 3 campos.
