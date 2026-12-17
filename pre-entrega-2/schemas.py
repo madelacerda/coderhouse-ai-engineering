@@ -1,44 +1,34 @@
-"""Modelos de datos con Pydantic.
+"""El formulario que tiene que completar el modelo: AnalisisTecnico.
 
-Pydantic valida los datos al crearlos: si algo no cumple las reglas, lanza un
-ValidationError antes de que llegue a la API.
+Está al final del flujo: texto → prompt → modelo → AnalisisTecnico.
+Pydantic revisa los datos al crearlos (como un schema de Zod en JS): si algo no
+cumple las reglas, lanza un ValidationError en vez de dejar pasar datos malos.
 """
 
-from typing import Literal
+from typing import Literal  # Literal: el valor tiene que ser uno de una lista fija
 
-from pydantic import BaseModel, ConfigDict, Field
-
-
-class ChatMessage(BaseModel):
-    """Un mensaje de la conversación."""
-
-    # extra="forbid": un campo mal escrito (ej. "contnet") da error en vez de ignorarse
-    model_config = ConfigDict(extra="forbid")
-
-    role: Literal["system", "user", "assistant"]  # solo acepta estos 3 valores
-    content: str = Field(min_length=1)  # el texto no puede estar vacío
+from pydantic import BaseModel, Field
 
 
-class ModelConfig(BaseModel):
-    """Configuración del modelo para una llamada."""
+class AnalisisTecnico(BaseModel):
+    """La información importante de un texto técnico, ordenada y validada."""
 
-    model_config = ConfigDict(extra="forbid")
+    # Cada description le explica al modelo qué poner en ese campo:
+    # with_structured_output se las manda junto con el formulario.
 
-    temperature: float = Field(default=0.7, ge=0, le=2)  # entre 0 y 2
-    max_tokens: int = Field(default=300, gt=0)  # mayor que 0
+    # 1) TECNOLOGÍAS: los nombres que aparecen en el texto
+    tecnologias: list[str] = Field(
+        min_length=1,  # la lista no puede venir vacía
+        description="Tecnologías mencionadas en el texto (ej.: FastAPI, Redis, PostgreSQL).",
+    )
 
+    # 2) CRITICIDAD: qué tan grave es el problema
+    nivel_de_criticidad: Literal["baja", "media", "alta"] = Field(
+        description="Qué tan grave es la situación: baja, media o alta.",
+    )
 
-class ModelResponse(BaseModel):
-    """Respuesta con el mismo formato venga de OpenAI, Anthropic o el mock.
-
-    Si algo falla, `error` trae un mensaje controlado y `content` queda vacío:
-    así el programa nunca se corta por una excepción de la API.
-    """
-
-    provider: str
-    content: str = ""
-    error: str | None = None
-
-    @property
-    def ok(self) -> bool:
-        return self.error is None
+    # 3) RESUMEN: lo esencial, corto
+    resumen_tecnico: str = Field(
+        min_length=1,  # el texto no puede venir vacío
+        description="Resumen técnico de la situación en una o dos oraciones.",
+    )

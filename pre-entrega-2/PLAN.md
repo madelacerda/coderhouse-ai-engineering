@@ -87,7 +87,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - Agregar `.pytest_cache/` al `.gitignore`.
   - Verificar: `python -c "from config import settings; print(settings.llm_provider)"` → muestra `mock` (o el proveedor de tu `.env`).
 
-- [ ] **Paso 2 · El formulario (`schemas.py`)**
+- [x] **Paso 2 · El formulario (`schemas.py`)**
   - Spec: `specs/spec-02.md`
   - Reemplazar el contenido por `AnalisisTecnico` con `tecnologias` (lista no vacía), `nivel_de_criticidad` (baja, media o alta) y `resumen_tecnico`.
   - Verificar: crear uno con criticidad `"urgente"` tiene que dar `ValidationError`.
