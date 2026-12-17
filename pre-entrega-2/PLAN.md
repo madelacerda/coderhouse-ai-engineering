@@ -97,7 +97,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - Un `ChatPromptTemplate` con un mensaje *system* (las instrucciones) y uno *human* con el hueco `{texto}`.
   - Verificar: `python -c "from chain import prompt; print(prompt.invoke({'texto': 'Redis no responde'}).to_string())"` → muestra los 2 mensajes.
 
-- [ ] **Paso 4 · El modelo (`chain.py`)**
+- [x] **Paso 4 · El modelo (`chain.py`)**
   - Spec: `specs/spec-04.md`
   - `crear_extractor()`: según `LLM_PROVIDER` devuelve OpenAI o Anthropic con `with_structured_output(AnalisisTecnico)`, o `RunnableLambda(extractor_falso)` para `mock`.
   - `extractor_falso(mensajes)`: devuelve siempre el mismo `AnalisisTecnico` (sin key, sin gastar).
