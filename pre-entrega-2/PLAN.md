@@ -114,7 +114,7 @@ El agente marca `[x]` cuando el paso pasó todos sus criterios.
   - Reemplazar el contenido: analiza un log de error de ejemplo e imprime el resultado como JSON.
   - Verificar: `python main.py` → muestra el JSON con los 3 campos.
 
-- [ ] **Paso 7 · Los tests (`tests/` y `pytest.ini`, nuevos)**
+- [x] **Paso 7 · Los tests (`tests/` y `pytest.ini`, nuevos)**
   - Spec: `specs/spec-07.md`
   - Un test por cada caso de prueba de `SPEC.md`, con los nombres de la tabla de arriba y modelos falsos (le pasan el modelo falso a `crear_cadena`).
   - `tests/__init__.py` vacío y `pytest.ini` con `pythonpath = .`.
